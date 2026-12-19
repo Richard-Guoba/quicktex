@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickTeX — Equation to Word, LaTeX &amp; Vector SVG</title>
+  <meta name="description" content="A lightweight Chrome and Microsoft Edge extension that turns webpage and PDF math equations into native editable Microsoft Word equations (OMML), clean LaTeX, 3x HD PNG, and pure-vector SVG." />
+  <link rel="icon" type="image/png" href="assets/icon128.png" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --muted: #52525b;
+      --subtle: #71717a;
+      --word: #185abd;
+      --word-hover: #134a9e;
+      --ink: #18181b;
+      --ink-hover: #27272a;
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 250, 250, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cambria Math", Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 780px;
+      font-size: clamp(28px, 4.4vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      margin: 0 auto 28px;
+      max-width: 650px;
+      font-size: 16.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .btn-word {
+      background: var(--word);
+      color: #ffffff;
+    }
+
+    .btn-word:hover { background: var(--word-hover); }
+
+    .btn-ink {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-ink:hover { background: var(--ink-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-outline:hover { background: #f4f4f5; }
+
+    .preview-frame {
+      margin: 0 auto;
+      max-width: 880px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 12px 32px rgba(24, 24, 27, 0.06);
+    }
+
+    .preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 30px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Feature Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: #f4f4f5;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .card-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .card code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #f4f4f5;
+      border: 1px solid var(--border);
+      padding: 1px 4px;
+      border-radius: 4px;
+      color: var(--text);
+    }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      max-width: 780px;
+    }
+
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .price-card.featured {
+      border-color: var(--word);
+      box-shadow: 0 8px 24px rgba(24, 90, 189, 0.08);
+    }
+
+    .price-tier {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .price-card.featured .price-tier {
+      color: var(--word);
+    }
+
+    .price-amount {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .price-amount span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--subtle);
+      margin-left: 4px;
+    }
+
+    .price-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .feature-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: #27272a;
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .feature-list li + li {
+      margin-top: 4px;
+    }
+
+    .pricing-note {
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--subtle);
+    }
+
+    /* Support */
+    .support-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .support-box h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+    }
+
+    .support-box p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      max-width: 560px;
+    }
+
+    .support-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--muted);
+    }
+
+    .footer-links a:hover { color: var(--text); text-decoration: underline; }
+
+    @media (max-width: 820px) {
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .grid-3, .pricing-grid { grid-template-columns: 1fr; }
+      .nav-links { gap: 12px; font-size: 12.5px; }
+      .hide-sm { display: none; }
+      .hero { padding: 44px 0 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">∑</span>
+        <span>QuickTeX</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" class="hide-sm">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="privacy-policy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="https://github.com/Richard-Guoba/quicktex/issues" target="_blank" rel="noopener noreferrer">Feedback</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="pill">Chrome &amp; Microsoft Edge Side Panel Extension · By Guoba</div>
+        <h1>Turn any webpage or PDF equation into native Microsoft Word math, clean LaTeX, or vector SVG</h1>
+        <p class="hero-sub">
+          Hover over equations on ChatGPT, Gemini, Claude, Wikipedia, or arXiv HTML to extract exact LaTeX locally with zero API calls — or snip scanned PDFs with built-in Vision OCR and your own API key.
+        </p>
+        <div class="hero-cta">
+          <a href="#pricing" class="btn btn-word">See Pricing ($3.00 One-Time)</a>
+          <a href="#features" class="btn btn-outline">Explore Features</a>
+        </div>
+        <div class="preview-frame">
+          <img src="assets/screenshot.png" alt="QuickTeX Side Panel showing live equation preview, Word, LaTeX, HD PNG, and vector SVG export controls" />
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for researchers, engineers, and technical writing</h2>
+          <p>A focused, local-first workflow without subscriptions, ads, or bloated desktop installers.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
+            </div>
+            <h3>Instant Webpage Hover &amp; Snip</h3>
+            <p>Extract DOM math directly from ChatGPT, Gemini, Claude, Wikipedia, arXiv HTML, StackExchange, KaTeX, MathJax, and pure MathML with zero API cost. Toggle off the hover pill anytime.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><polyline points="14 3 14 8 19 8"></polyline><line x1="9" y1="13" x2="15" y2="13"></line><line x1="9" y1="17" x2="13" y2="17"></line></svg>
+            </div>
+            <h3>Native Microsoft Word Equations</h3>
+            <p>Copies sanitized W3C MathML that pastes directly into Microsoft Word Desktop as editable OMML math. Automatically cleans <code>align*</code>, <code>split</code>, <code>cases</code>, matrices, <code>\bm</code>, and preserves <code>\quad</code> spacing.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"></rect><line x1="8" y1="20" x2="16" y2="20"></line><line x1="12" y1="17" x2="12" y2="20"></line></svg>
+            </div>
+            <h3>Batch Screen &amp; Full-Page Scanner</h3>
+            <p>Scan an entire visible screen or loaded webpage at once, filter out single-letter inline variables with <em>Main only</em>, paste multiple independent Word equations, or download <code>.md</code> and <code>.tex</code> files.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon><line x1="12" y1="22" x2="12" y2="15.5"></line><polyline points="22 8.5 12 15.5 2 8.5"></polyline></svg>
+            </div>
+            <h3>Pure-Vector SVG &amp; White Ink Slides</h3>
+            <p>Export standalone MathJax vector SVG (pure <code>&lt;path&gt;</code> outlines, zero font dependencies) or 3x HD PNG. Switch on <em>White ink</em> for dark PowerPoint, Keynote, Figma, and Illustrator slides.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h2"></path><path d="M16 3h2a2 2 0 0 1 2 2v2"></path><path d="M20 17v2a2 2 0 0 1-2 2h-2"></path><path d="M8 21H6a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+            </div>
+            <h3>PDF &amp; Image Vision OCR</h3>
+            <p>Use <code>Alt+Shift+M</code> or <code>Ctrl+V</code> on scanned papers and lecture frames. Works with included Cloud OCR or bring your own key across 12 providers (Gemini, OpenAI, SiliconFlow, DeepSeek, Kimi, Doubao, Grok, Claude, Qwen, Zhipu, OpenRouter, or Custom).</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+            </div>
+            <h3>Local-First Privacy</h3>
+            <p>All LaTeX rendering, Word MathML generation, SVG/PNG exports, and history storage stay inside your browser. Zero ads, zero analytics, and zero browsing history collection.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple, transparent pricing</h2>
+          <p>Try everything locally first. Upgrade once if you need unlimited Microsoft Word equation exports.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div class="price-tier">Free Starter</div>
+            <div class="price-amount">$0<span>forever</span></div>
+            <p class="price-desc">Ideal for occasional conversions, LaTeX editing, and vector exports.</p>
+            <ul class="feature-list">
+              <li>10 free <strong>Copy for Word</strong> native equation exports</li>
+              <li>10 free built-in <strong>Cloud OCR</strong> image snips</li>
+              <li>Unlimited local LaTeX editing, 50-step Undo/Redo, and history</li>
+              <li>Unlimited <strong>HD PNG</strong>, <strong>Vector SVG</strong>, and <code>.md</code> / <code>.tex</code> exports</li>
+              <li>Unlimited OCR using your own API key (BYOK)</li>
+            </ul>
+          </div>
+
+          <div class="price-card featured">
+            <div class="price-tier">QuickTeX Pro · Lifetime</div>
+            <div class="price-amount">$3.00<span>one-time payment</span></div>
+            <p class="price-desc">No recurring subscription. One license key unlocks QuickTeX permanently.</p>
+            <ul class="feature-list">
+              <li><strong>Unlimited</strong> Copy for Word native editable equations</li>
+              <li><strong>Unlimited</strong> hover quick-copy &amp; batch Word exports</li>
+              <li><strong>$0.10 included Cloud OCR credit</strong> (~1,960 equations on Flash-Lite; seamless BYOK fallback afterward)</li>
+              <li>Pure-vector SVG, 3x HD PNG, and White ink dark-slide exports</li>
+              <li>Delivered instantly via email receipt &amp; customer portal</li>
+            </ul>
+          </div>
+        </div>
+        <p class="pricing-note">
+          Payments and automatic license key delivery are processed securely by <strong>Creem</strong> (Merchant of Record). Applicable VAT/sales tax is calculated at checkout. Covered by our <a href="terms.html#refunds">14-day refund policy</a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="block" id="support">
+      <div class="container">
+        <div class="support-box">
+          <div>
+            <h3>Support &amp; Refunds</h3>
+            <p>
+              Questions about licensing, Word equation formatting, or a refund within 14 days of purchase? Email us directly or open an issue on GitHub.
+            </p>
+          </div>
+          <div class="support-links">
+            <a class="btn btn-outline" href="mailto:lllxxx48693517@gmail.com">lllxxx48693517@gmail.com</a>
+            <a class="btn btn-ink" href="https://github.com/Richard-Guoba/quicktex/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Guoba · QuickTeX. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Refund Policy</a>
+        <a href="mailto:lllxxx48693517@gmail.com">Support</a>
+        <a href="https://github.com/Richard-Guoba/quicktex" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — QuickTeX Chrome Extension</title>
+  <link rel="icon" type="image/png" href="assets/icon128.png" />
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+      line-height: 1.65;
+      color: #18181b;
+      background: #fafafa;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #52525b;
+      text-decoration: none;
+    }
+    .back-link:hover { color: #18181b; text-decoration: underline; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 12px;
+      padding: 28px 32px;
+      box-shadow: 0 4px 14px rgba(24, 24, 27, 0.04);
+    }
+    h1 { font-size: 26px; margin-top: 0; color: #18181b; letter-spacing: -0.02em; }
+    h2 { font-size: 17px; margin-top: 26px; color: #18181b; }
+    .meta { color: #71717a; font-size: 13px; margin-bottom: 20px; }
+    code { background: #f4f4f5; border: 1px solid #e4e4e7; padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+    a { color: #185abd; }
+  </style>
+</head>
+<body>
+  <a class="back-link" href="index.html">← Back to QuickTeX Home</a>
+  <div class="card">
+    <h1>Privacy Policy for QuickTeX</h1>
+    <p class="meta">Effective Date: December 19, 2026 &nbsp;|&nbsp; Product: QuickTeX — Equation to Word &amp; LaTeX (Chrome / Edge Extension)</p>
+
+    <p>QuickTeX is designed with a <strong>local-first, zero-tracking architecture</strong>. We do not collect browsing history, sell personal information, run ads, or embed third-party analytics.</p>
+
+    <h2>1. Local Equation Extraction &amp; Conversion</h2>
+    <p>All LaTeX rendering, MathML conversion for Microsoft Word (OMML), SVG vector generation, HD PNG rendering, and webpage equation hover/snip extraction run <strong>100% locally inside your browser</strong>. No equation text or page content is transmitted to our servers.</p>
+
+    <h2>2. Clipboard Access</h2>
+    <p>QuickTeX writes to your clipboard <strong>only when you explicitly click a copy button</strong> (e.g., <code>W Word</code>, <code>TeX</code>, <code>PNG</code>, or <code>SVG</code>). QuickTeX only reads clipboard images when you actively press <code>Ctrl+V</code> inside the QuickTeX Side Panel to run equation OCR.</p>
+
+    <h2>3. Local Storage</h2>
+    <p>Your recent equation history, preferences (hover toggle, ink color), optional BYOK API keys, anonymous install ID (used solely for rate-limiting free cloud OCR trials), and license key status are stored locally via <code>chrome.storage.local</code> on your device.</p>
+
+    <h2>4. Optional OCR Image Transmission</h2>
+    <p>If you choose to snip a non-DOM image/PDF equation, run AI full-screen scan, or paste a screenshot into the Side Panel:</p>
+    <ul>
+      <li><strong>BYOK Mode (Bring Your Own Key):</strong> The cropped equation image is sent directly from your browser over HTTPS to the vision API provider you selected (e.g., Google Gemini, OpenAI, SiliconFlow, DeepSeek, Kimi, Doubao, Grok, Claude, Qwen, Zhipu, OpenRouter, or a custom OpenAI-compatible endpoint) using your own API key.</li>
+      <li><strong>Hosted Cloud OCR Mode (Optional):</strong> The cropped equation image is forwarded over HTTPS through our Cloudflare Worker proxy to an upstream vision AI provider (such as Google Gemini Flash-Lite or Qwen-VL) solely to return the LaTeX string and meter token usage. We <strong>do not store, log, or retain</strong> any images or extracted equations.</li>
+    </ul>
+
+    <h2>5. Payments &amp; License Validation</h2>
+    <p>Optional Pro lifetime licenses are processed by <strong>Creem</strong> (Merchant of Record). QuickTeX never sees or stores your credit card or billing details. License keys are validated directly against Creem's API.</p>
+
+    <h2>6. Permissions Used</h2>
+    <ul>
+      <li><code>sidePanel</code>: Displays the QuickTeX workspace alongside your browser tabs.</li>
+      <li><code>scripting</code> &amp; <code>activeTab</code> &amp; <code>tabs</code>: Launches the snipping overlay on the active tab when requested.</li>
+      <li><code>&lt;all_urls&gt;</code> content script: Detects webpage mathematical markup on hover so you can click-to-copy equations immediately (can be toggled off anytime).</li>
+      <li><code>storage</code>: Saves local settings, equation history, and license status on your device.</li>
+    </ul>
+
+    <h2>7. Contact</h2>
+    <p>For privacy questions, email <a href="mailto:lllxxx48693517@gmail.com">lllxxx48693517@gmail.com</a> or open an issue at <a href="https://github.com/Richard-Guoba/quicktex/issues" target="_blank" rel="noopener noreferrer">github.com/Richard-Guoba/quicktex/issues</a>.</p>
+  </div>
+</body>
+</html>
